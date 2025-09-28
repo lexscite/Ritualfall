@@ -14,19 +14,19 @@ public class GameManager : MonoBehaviour
     [Inject]
     private SessionController _sessionController;
 
+    [Inject]
+    private UIManager _uiManager;
 
     private void Start()
     {
         _mainMenuController.Init(StartSession);
-
-        _mainMenuController.Show();
+        _uiManager.ShowScreen("MainMenu");
     }
 
     private void StartSession()
     {
-        _mainMenuController.Hide();
-        _sessionController.Show();
-        _sessionController.StartNewSession(_config.StackSize);
+        _sessionController.StartNewSession(_config.Session);
+        _uiManager.ShowScreen("Session");
     }
 }
 }

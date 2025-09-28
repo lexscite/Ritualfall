@@ -37,12 +37,14 @@ public class PendulumView : MonoBehaviour
         AngularVelocity = _axle.TransformDirection(new Vector3(0f, 0f, thetaDot));
     }
 
-    public void Restart(float length, float gravity, float amplitude)
+    public void Restart(float length, float gravity, float amplitude, float maxSwingWidth)
     {
         _time = Random.Range(0f, 10f);
         _length = length;
         _gravity = gravity;
         _amplitude = amplitude;
+        var maxAmplitude = Mathf.Asin(Mathf.Min(1f, maxSwingWidth * 0.5f / _length));
+        _amplitude = Mathf.Min(amplitude, maxAmplitude);
     }
 
     public Transform GetTokenContainer() { return _tokenContainer; }

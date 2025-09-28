@@ -1,5 +1,4 @@
-﻿using System;
-using DG.Tweening;
+﻿using DG.Tweening;
 using UnityEngine;
 
 namespace Ritualfall
@@ -18,10 +17,10 @@ public class CameraManager : MonoBehaviour
 
     private void Start() { _cameraTransform.position = _startWaypoint.position; }
 
-    public void MoveToWaypoint(Transform wp, float duration)
+    public void MoveTo(Vector3 position, Quaternion rotation, float duration)
     {
-        MoveTo(wp.position, duration);
-        RotateTo(wp.rotation, duration);
+        MoveTo(position, duration);
+        RotateTo(rotation, duration);
     }
 
     private void MoveTo(Vector3 position, float duration)

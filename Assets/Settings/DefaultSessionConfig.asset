@@ -12,4 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6495c03bbacb4e7cb76d5c1920010a68, type: 3}
   m_Name: DefaultSessionConfig
   m_EditorClassIdentifier: 
-  _stackSize: 3
+  _sessionConfig:
+    _gridSize: 3
+    _lengthMinMax: {x: 2.5, y: 4.5}
+    _gravityMinMax: {x: 8, y: 12}
+    _amplitudeMinMax: {x: 0.2, y: 0.35}
+    _maxSwingWidth: 3

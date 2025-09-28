@@ -6,8 +6,8 @@ namespace Ritualfall
 public class GameConfig : ScriptableObject
 {
     [SerializeField]
-    private int _stackSize;
+    private SessionConfig _sessionConfig;
 
-    public int StackSize => _stackSize;
+    public SessionConfig Session => _sessionConfig;
 }
 }

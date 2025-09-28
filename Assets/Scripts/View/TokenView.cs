@@ -1,4 +1,6 @@
-﻿using UnityEngine;
+﻿using Cysharp.Threading.Tasks;
+using DG.Tweening;
+using UnityEngine;
 
 namespace Ritualfall
 {
@@ -27,6 +29,11 @@ public class TokenView : MonoBehaviour
     {
         _rb.linearVelocity = velocity;
         _rb.angularVelocity = angularVelocity;
+    }
+
+    public async UniTask MoveToAsync(Vector3 position, float duration)
+    {
+        await _transform.DOMove(position, duration).AsyncWaitForCompletion().AsUniTask();
     }
 }
 }
