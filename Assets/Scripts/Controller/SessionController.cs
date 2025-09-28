@@ -50,7 +50,7 @@ public class SessionController : ScreenController<SessionView>
 
     private void StartNewRound()
     {
-        _tokenView = Instantiate(_tokenViewPrefab, _pendulumView.GetTokenContainer());
+        CreateToken();
         _tokenView.SetPhysicsActive(false);
 
         var length = Random.Range(_config.LengthMinMax.x, _config.LengthMinMax.y);
@@ -58,6 +58,13 @@ public class SessionController : ScreenController<SessionView>
         var amplitude = Random.Range(_config.AmplitudeMinMax.x, _config.AmplitudeMinMax.y);
         _pendulumView.Restart(length, gravity, amplitude, _config.MaxSwingWidth);
         _state = State.Swinging;
+    }
+
+    private void CreateToken()
+    {
+        _tokenView = Instantiate(_tokenViewPrefab, _pendulumView.GetTokenContainer());
+        var colorIndex = Random.Range(0, _config.Colors.Count);
+        _tokenView.SetColor(colorIndex, _config.Colors[colorIndex]);
     }
 
     private async UniTaskVoid EndRoundAsync(StackSlotView slotView)

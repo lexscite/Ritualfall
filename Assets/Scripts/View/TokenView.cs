@@ -7,15 +7,21 @@ namespace Ritualfall
 public class TokenView : MonoBehaviour
 {
     [SerializeField]
+    private MeshRenderer _meshRenderer;
+
+    [SerializeField]
     private Rigidbody _rb;
 
+    private int _colorIndex;
     private Transform _transform;
 
     private void Start() { _transform = transform; }
 
-    public Vector3 GetPosition() => _transform.position;
-
-    public void SetPosition(Vector3 position) => _transform.position = position;
+    public void SetColor(int colorIndex, Color color)
+    {
+        _colorIndex = colorIndex;
+        _meshRenderer.material.color = color;
+    }
 
     public void SetPhysicsActive(bool active)
     {

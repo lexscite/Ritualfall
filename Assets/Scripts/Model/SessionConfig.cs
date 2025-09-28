@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Ritualfall
@@ -21,6 +22,9 @@ public class SessionConfig
     [SerializeField]
     private float _maxSwingWidth;
 
+    [SerializeField]
+    private List<Color> _colors;
+
     public int GridSize => _gridSize;
 
     public Vector3 LengthMinMax => _lengthMinMax;
@@ -30,5 +34,7 @@ public class SessionConfig
     public Vector2 AmplitudeMinMax => _amplitudeMinMax;
 
     public float MaxSwingWidth => _maxSwingWidth;
+
+    public IReadOnlyList<Color> Colors => _colors;
 }
 }

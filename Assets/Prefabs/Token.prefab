@@ -181,4 +181,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 79f5439056bc4b3ca911564b3b5efcba, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _meshRenderer: {fileID: 6722224130827073584}
   _rb: {fileID: 3130562241826416906}
