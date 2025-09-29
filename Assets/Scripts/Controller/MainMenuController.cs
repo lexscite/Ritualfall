@@ -16,7 +16,7 @@ public class MainMenuController : ScreenController<MainMenuView>
 
     protected override void OnShow()
     {
-        _cameraManager.MoveTo(View.CameraWaypoint.position, View.CameraWaypoint.rotation, 5f);
+        _cameraManager.MoveTo(View.CameraWaypoint.position, View.CameraWaypoint.rotation, 3f);
     }
 }
 }

@@ -25,6 +25,9 @@ public class AltarView : MonoBehaviour
     {
         _meshRenderer.material.GetColor(Emission);
         _meshRenderer.material.SetColor(Emission, Color.black);
+
+        BlendState(0f);
+        ToggleParticles(false);
     }
 
     public void BlendState(float value)

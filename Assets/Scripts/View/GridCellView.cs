@@ -1,14 +1,12 @@
 ﻿using System;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 namespace Ritualfall
 {
-public class StackSlotView : MonoBehaviour
+public class GridCellView : MonoBehaviour
 {
-    public event Action<StackSlotView> Triggered;
-
-    [SerializeField]
-    private StackSlotView _next;
+    public event Action<GridCellView> Triggered;
 
     [SerializeField]
     private MeshRenderer _meshRenderer;
@@ -19,10 +17,19 @@ public class StackSlotView : MonoBehaviour
     [SerializeField]
     private CollisionTriggerListener _collisionTriggerListener;
 
+    [SerializeField]
+    private Transform _tokenContainer;
+
     private Transform _transform;
     private Color _defaultColor;
 
-    public StackSlotView Next => _next;
+    public TokenView Token { get; private set; }
+
+    public bool IsOccupied => Token != null;
+
+    public Vector2Int GridPosition { get; private set; }
+
+    public void Init(int x, int y) { GridPosition = new Vector2Int(x, y); }
 
     private void Start()
     {
@@ -38,7 +45,20 @@ public class StackSlotView : MonoBehaviour
         _collider.enabled = active;
     }
 
-    public Vector3 GetPosition() { return _transform.position; }
+    public async UniTask PlaceTokenAsync(TokenView tokenView)
+    {
+        if (IsOccupied)
+        {
+            Debug.LogError("Trying to place the token in already occupied cell");
+            return;
+        }
+
+        Token = tokenView;
+        Token.SetParent(_tokenContainer);
+        await Token.MoveToAsync(_transform.position, 1f);
+    }
+
+    public void ClearToken() { Token = null; }
 
     public void Reset() { _meshRenderer.material.color = _defaultColor; }
 

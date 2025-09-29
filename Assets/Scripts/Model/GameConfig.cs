@@ -9,5 +9,7 @@ public class GameConfig : ScriptableObject
     private SessionConfig _sessionConfig;
 
     public SessionConfig Session => _sessionConfig;
+
+    public bool Validate() { return _sessionConfig.Validate(); }
 }
 }

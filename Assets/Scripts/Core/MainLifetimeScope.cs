@@ -11,6 +11,7 @@ public class MainLifetimeScope : LifetimeScope
         builder.RegisterComponentInHierarchy<GameManager>();
         builder.RegisterComponentInHierarchy<MainMenuController>();
         builder.RegisterComponentInHierarchy<SessionController>();
+        builder.RegisterComponentInHierarchy<GameOverController>();
         builder.RegisterComponentInHierarchy<UIManager>();
     }
 }

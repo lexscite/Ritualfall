@@ -1,4 +1,5 @@
-﻿using Cysharp.Threading.Tasks;
+﻿using System;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -22,11 +23,17 @@ public class SessionController : ScreenController<SessionView>
 
     private SessionConfig _config;
     private State _state;
+    private int _score;
+    private Grid _grid;
     private TokenView _tokenView;
 
-    private void Start() { View.SlotViewTriggered += OnSlotViewTriggered; }
+    private Action<SessionSummary> _onGameOver;
 
-    private void OnDestroy() { View.SlotViewTriggered -= OnSlotViewTriggered; }
+    public void Init(Action<SessionSummary> onGameOver) { _onGameOver = onGameOver; }
+
+    private void Start() { View.CellViewTriggered += OnCellViewTriggered; }
+
+    private void OnDestroy() { View.CellViewTriggered -= OnCellViewTriggered; }
 
     private void Update()
     {
@@ -44,7 +51,11 @@ public class SessionController : ScreenController<SessionView>
     public void StartNewSession(SessionConfig sessionConfig)
     {
         _config = sessionConfig;
-        View.ResetGrid(sessionConfig.GridSize);
+        _grid = new Grid(sessionConfig.GridSize);
+        _score = 0;
+        View.SetupSession(_grid.Size);
+        View.UpdateScore(_score);
+        View.UpdateAvailableCells(_grid.GetAvailableRows());
         StartNewRound();
     }
 
@@ -57,7 +68,53 @@ public class SessionController : ScreenController<SessionView>
         var gravity = Random.Range(_config.GravityMinMax.x, _config.GravityMinMax.y);
         var amplitude = Random.Range(_config.AmplitudeMinMax.x, _config.AmplitudeMinMax.y);
         _pendulumView.Restart(length, gravity, amplitude, _config.MaxSwingWidth);
+        View.UpdateAvailableCells(_grid.GetAvailableRows());
+
         _state = State.Swinging;
+    }
+
+    private async UniTaskVoid EndRoundAsync(GridCellView hitCellView)
+    {
+        _tokenView.SetPhysicsActive(false);
+
+        if (hitCellView != null)
+        {
+            if (hitCellView.IsOccupied && hitCellView.GridPosition.y == _config.GridSize - 1)
+            {
+                DestroyToken();
+                ThrowGameOver(GameOverReason.HitOccupied);
+                return;
+            }
+
+            var colorIndex = _tokenView.ColorIndex;
+            _grid.SetColor(hitCellView.GridPosition, colorIndex);
+            await hitCellView.PlaceTokenAsync(_tokenView);
+
+            var matches = _grid.CheckMatches();
+            if (matches.Count > 0)
+            {
+                var roundScore = 0;
+                foreach (var match in matches)
+                {
+                    roundScore += _config.ColorScorePoints[match.ColorIndex];
+                }
+
+                _score += roundScore;
+                View.UpdateScore(_score);
+
+                await View.PlayScoreCollectionSequenceAsync(matches);
+            }
+
+            _grid.DestroyMatches(matches);
+
+            var gravityMoves = _grid.ApplyGravity();
+            if (gravityMoves.Count > 0)
+            {
+                await View.ApplyMovesAsync(gravityMoves);
+            }
+        }
+
+        StartNewRound();
     }
 
     private void CreateToken()
@@ -67,29 +124,6 @@ public class SessionController : ScreenController<SessionView>
         _tokenView.SetColor(colorIndex, _config.Colors[colorIndex]);
     }
 
-    private async UniTaskVoid EndRoundAsync(StackSlotView slotView)
-    {
-        _tokenView.SetPhysicsActive(false);
-
-        if (slotView.Next == null)
-        {
-            Destroy(_tokenView.gameObject);
-        }
-        else
-        {
-            slotView.SetActive(false);
-            slotView.Next.SetActive(true);
-        }
-
-        if (slotView != null)
-        {
-            await _tokenView.MoveToAsync(slotView.GetPosition(), 1f);
-        }
-
-        await View.PlayRoundEndSequenceAsync();
-        StartNewRound();
-    }
-
     private void DetachToken()
     {
         _tokenView.Detach();
@@ -97,7 +131,9 @@ public class SessionController : ScreenController<SessionView>
         _tokenView.SetVelocities(_pendulumView.Velocity, _pendulumView.AngularVelocity);
     }
 
-    private void OnSlotViewTriggered(StackSlotView slotView)
+    private void DestroyToken() { Destroy(_tokenView.gameObject); }
+
+    private void OnCellViewTriggered(GridCellView view)
     {
         if (_state != State.Falling)
         {
@@ -107,7 +143,18 @@ public class SessionController : ScreenController<SessionView>
 
         _state = State.Hit;
 
-        EndRoundAsync(slotView).Forget();
+        EndRoundAsync(view).Forget();
+    }
+
+    private void ThrowGameOver(GameOverReason reason)
+    {
+        _state = State.None;
+        var summary = new SessionSummary(_score, reason);
+
+        Debug.Log("Game Over");
+        Debug.Log(summary);
+
+        _onGameOver?.Invoke(summary);
     }
 }
 }

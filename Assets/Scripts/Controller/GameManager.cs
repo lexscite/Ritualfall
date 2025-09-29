@@ -15,12 +15,25 @@ public class GameManager : MonoBehaviour
     private SessionController _sessionController;
 
     [Inject]
+    private GameOverController _gameOverController;
+
+    [Inject]
     private UIManager _uiManager;
 
     private void Start()
     {
+        if (!_config.Validate())
+        {
+            Debug.LogError("Invalid game config");
+        }
+
         _mainMenuController.Init(StartSession);
+        _sessionController.Init(GameOver);
+        _gameOverController.Init(Retry, ReturnToMainMenu);
+
         _uiManager.ShowScreen("MainMenu");
+
+        // StartSession();
     }
 
     private void StartSession()
@@ -28,5 +41,11 @@ public class GameManager : MonoBehaviour
         _sessionController.StartNewSession(_config.Session);
         _uiManager.ShowScreen("Session");
     }
+
+    private void GameOver(SessionSummary summary) { _uiManager.ShowScreen("GameOver"); }
+
+    private void Retry() { StartSession(); }
+
+    private void ReturnToMainMenu() { _uiManager.ShowScreen("MainMenu"); }
 }
 }

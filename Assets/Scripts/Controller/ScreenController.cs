@@ -7,7 +7,16 @@ public abstract class ScreenController : MonoBehaviour
     [SerializeField]
     private string _id;
 
+    [SerializeField]
+    private Canvas _canvas;
+
     public string Id => _id;
+
+    private void Awake()
+    {
+        _canvas.enabled = true;
+        _canvas.gameObject.SetActive(true);
+    }
 
     public abstract void Show();
 

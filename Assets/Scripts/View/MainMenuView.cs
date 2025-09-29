@@ -21,7 +21,13 @@ public class MainMenuView : ScreenView
 
     public Transform CameraWaypoint => _cameraWaypoint;
 
-    private void Start() { _startButton.onClick.AddListener(OnStartButtonClicked); }
+    private void Start()
+    {
+        _canvasGroup.alpha = 0f;
+        _canvasGroup.interactable = false;
+
+        _startButton.onClick.AddListener(OnStartButtonClicked);
+    }
 
     private void OnDestroy() { _startButton.onClick.RemoveListener(OnStartButtonClicked); }
 
@@ -37,7 +43,6 @@ public class MainMenuView : ScreenView
         _canvasGroup.alpha = 0f;
 
         DOTween.Sequence()
-            .Pause()
             .AppendInterval(3f)
             .Append(_canvasGroup.DOFade(1f, 1.5f))
             .Join(DOVirtual.Float(0, 1, 1f, _onFade.Invoke))
@@ -50,7 +55,6 @@ public class MainMenuView : ScreenView
         _canvasGroup.interactable = false;
 
         DOTween.Sequence()
-            .Pause()
             .Append(_canvasGroup.DOFade(0f, 1.5f))
             .Join(DOVirtual.Float(1, 0, 1f, _onFade.Invoke))
             .Play();
