@@ -1,12 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
+using Ritualfall.Utility;
 using TMPro;
 using UnityEngine;
-using VContainer;
+using UnityEngine.UI;
 
 #if UNITY_EDITOR
 using UnityEditor;
@@ -14,18 +14,19 @@ using UnityEditor;
 
 namespace Ritualfall
 {
-public class SessionView : ScreenView
+public class SessionScreenView : ScreenView
 {
     public event Action<GridCellView> CellViewTriggered;
+    public event Action Tapped;
 
     [SerializeField]
     private Transform _cameraWaypoint;
 
     [SerializeField]
-    private CanvasGroup _canvasGroup;
+    private TMP_Text _tmpScore;
 
     [SerializeField]
-    private TMP_Text _tmpScore;
+    private Button _btnTap;
 
     [SerializeField]
     private AltarView _altarView;
@@ -39,16 +40,14 @@ public class SessionView : ScreenView
     [SerializeField]
     private List<GridCellView> _cellViews;
 
-    [Inject]
-    private CameraManager _cameraManager;
-
     private int _gridSize;
     private GridCellView[,] _cellViewsArr;
 
+    public Transform CameraWaypoint => _cameraWaypoint;
+
     private void Start()
     {
-        _canvasGroup.alpha = 0f;
-        _canvasGroup.interactable = false;
+        _btnTap.onClick.AddListener(OnTapButtonClicked);
 
         foreach (var view in _cellViews)
         {
@@ -58,33 +57,30 @@ public class SessionView : ScreenView
 
     private void OnDestroy()
     {
+        _btnTap.onClick.RemoveListener(OnTapButtonClicked);
+
         foreach (var view in _cellViews)
         {
             view.Triggered -= OnCellViewTriggered;
         }
     }
 
-    public override void Show()
+    protected override void OnShow()
     {
-        _canvasGroup.interactable = false;
-        _canvasGroup.alpha = 0f;
-        _cameraManager.MoveTo(_cameraWaypoint.position, _cameraWaypoint.rotation, 3f);
-
         DOTween.Sequence()
             .Pause()
-            .AppendInterval(3f)
-            .Append(_canvasGroup.DOFade(1f, 1.5f))
-            .OnComplete(() => { _canvasGroup.interactable = true; })
+            .AppendInterval(2f)
+            .Append(CanvasGroup.DOFade(1f, 1.5f))
+            .OnComplete(() => { CanvasGroup.interactable = true; })
             .Play();
     }
 
-    public override void Hide()
+    protected override void OnHide()
     {
-        _canvasGroup.interactable = false;
-
         DOTween.Sequence()
             .Pause()
-            .Append(_canvasGroup.DOFade(0f, 1.5f))
+            .Append(CanvasGroup.DOFade(0f, 1.5f))
+            .OnComplete(() => { SetCanvasActive(false); })
             .Play();
     }
 
@@ -101,7 +97,15 @@ public class SessionView : ScreenView
 
             view.Init(x, y);
             _cellViewsArr[x, y] = view;
+        }
 
+        CleanUp();
+    }
+
+    public void CleanUp()
+    {
+        foreach (var view in _cellViews)
+        {
             if (view.IsOccupied)
             {
                 Destroy(view.Token.gameObject);
@@ -154,15 +158,35 @@ public class SessionView : ScreenView
     }
 
 
-    public async UniTask PlayScoreCollectionSequenceAsync(List<GridMatch> matchLines)
+    public async UniTask PlayScoreCollectionSequenceAsync(List<GridMatch> matches)
     {
-        var tasks = (from matchLine in matchLines
-            from cell in matchLine.Cells
-            select _cellViewsArr[cell.x, cell.y]
-            into cellView
-            where cellView.IsOccupied
-            select cellView.Token.PlayDeathSequenceAsync(_psTokenDestroy)).ToList();
+        const float delayPerTask = 0.35f;
 
+        var tasks = new List<UniTask>();
+        var delay = 0f;
+        foreach (var match in matches)
+        {
+            foreach (var cell in match.Cells)
+            {
+                var cellView = _cellViewsArr[cell.x, cell.y];
+
+                if (cellView.IsOccupied)
+                {
+                    delay += delayPerTask;
+                    var task = DelayedUniTask.Await(delay,
+                        () => cellView.Token.PlayDeathSequenceAsync(_psTokenDestroy));
+                    tasks.Add(task);
+                }
+            }
+        }
+
+        await UniTask.WhenAll(tasks);
+
+        await PlayAltarSequenceAsync();
+    }
+
+    private async UniTask PlayAltarSequenceAsync()
+    {
         var sequence = DOTween.Sequence()
             .Append(DOVirtual.Float(0, 1, 1f, _altarView.BlendState))
             .Append(DOVirtual.DelayedCall(0f, () => _altarView.ToggleParticles(true)))
@@ -170,12 +194,12 @@ public class SessionView : ScreenView
             .Append(DOVirtual.DelayedCall(0f, () => _altarView.ToggleParticles(false)))
             .Append(DOVirtual.Float(1, 0, 1f, _altarView.BlendState));
 
-        tasks.Add(sequence.AsyncWaitForCompletion().AsUniTask());
-
-        await UniTask.WhenAll(tasks);
+        await sequence.AsyncWaitForCompletion().AsUniTask();
     }
 
     private void OnCellViewTriggered(GridCellView view) { CellViewTriggered?.Invoke(view); }
+
+    private void OnTapButtonClicked() { Tapped?.Invoke(); }
 
     #if UNITY_EDITOR
     [ContextMenu("Rebuild")]

@@ -6,13 +6,11 @@ public class GridMove
 {
     public readonly Vector2Int From;
     public readonly Vector2Int To;
-    public readonly float ColorIndex;
 
-    public GridMove(Vector2Int from, Vector2Int to, float colorIndex)
+    public GridMove(Vector2Int from, Vector2Int to)
     {
         From = from;
         To = to;
-        ColorIndex = colorIndex;
     }
 }
 }

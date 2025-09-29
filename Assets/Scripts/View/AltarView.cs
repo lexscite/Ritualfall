@@ -20,6 +20,8 @@ public class AltarView : MonoBehaviour
     private List<ParticleSystem> _particleSystems;
 
     private Color _defaultEmissionColor;
+    
+    public float StateValue { get; private set; }
 
     private void Start()
     {
@@ -32,8 +34,9 @@ public class AltarView : MonoBehaviour
 
     public void BlendState(float value)
     {
-        _light.intensity = Mathf.Lerp(_lightIntensityMinMax.x, _lightIntensityMinMax.y, value);
-        _meshRenderer.material.SetColor(Emission, Color.Lerp(Color.black, _defaultEmissionColor, value));
+        StateValue = value;
+        _light.intensity = Mathf.Lerp(_lightIntensityMinMax.x, _lightIntensityMinMax.y, StateValue);
+        _meshRenderer.material.SetColor(Emission, Color.Lerp(Color.black, _defaultEmissionColor, StateValue));
     }
 
     public void ToggleParticles(bool value)

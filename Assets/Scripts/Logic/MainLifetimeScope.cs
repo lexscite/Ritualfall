@@ -9,9 +9,9 @@ public class MainLifetimeScope : LifetimeScope
     {
         builder.RegisterComponentInHierarchy<CameraManager>();
         builder.RegisterComponentInHierarchy<GameManager>();
-        builder.RegisterComponentInHierarchy<MainMenuController>();
-        builder.RegisterComponentInHierarchy<SessionController>();
-        builder.RegisterComponentInHierarchy<GameOverController>();
+        builder.RegisterComponentInHierarchy<MainMenuScreenController>();
+        builder.RegisterComponentInHierarchy<SessionScreenController>();
+        builder.RegisterComponentInHierarchy<GameOverScreenController>();
         builder.RegisterComponentInHierarchy<UIManager>();
     }
 }

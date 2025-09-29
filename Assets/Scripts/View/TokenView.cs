@@ -44,13 +44,13 @@ public class TokenView : MonoBehaviour
 
     public async UniTask PlayDeathSequenceAsync(ParticleSystem particlePrefab)
     {
-        const float dur = 1f;
+        const float dur = 2f;
 
         Instantiate(particlePrefab, _transform.position, Quaternion.identity);
 
         var sequence = DOTween.Sequence()
-            .Append(_transform.DOScale(0f, dur).SetEase(Ease.OutCirc))
-            .Join(_meshRenderer.material.DOColor(new Color(0.28f, 0.5f, 0.2f), Emission, dur));
+            .Append(_transform.DOScale(0f, dur).SetEase(Ease.InQuad))
+            .Join(_meshRenderer.material.DOColor(new Color(0.28f, 0.5f, 0.2f), Emission, dur * 0.5f));
 
         await sequence.AsyncWaitForCompletion().AsUniTask();
         Destroy(gameObject);

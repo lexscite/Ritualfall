@@ -17,7 +17,7 @@ public class CameraManager : MonoBehaviour
 
     private void Start() { _cameraTransform.position = _startWaypoint.position; }
 
-    public void MoveTo(Vector3 position, Quaternion rotation, float duration)
+    public void MoveAndRotateTo(Vector3 position, Quaternion rotation, float duration)
     {
         MoveTo(position, duration);
         RotateTo(rotation, duration);

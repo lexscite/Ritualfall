@@ -23,12 +23,19 @@ public class UIManager : MonoBehaviour
 
     public void ShowScreen(string id)
     {
+        var newController = _idToController[id];
+        if (_currentScreenController == newController)
+        {
+            Debug.LogError("Trying to show same screen");
+            return;
+        }
+
         if (_currentScreenController != null)
         {
             _currentScreenController.Hide();
         }
 
-        _currentScreenController = _idToController[id];
+        _currentScreenController = newController;
         _currentScreenController.Show();
     }
 }

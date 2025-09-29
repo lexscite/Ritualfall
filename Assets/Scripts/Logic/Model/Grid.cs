@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using UnityEngine;
 
 namespace Ritualfall
@@ -16,9 +15,6 @@ public class Grid
         Size = size;
         _cells = new int[Size, Size];
 
-        // _cells = new[,] { { 1, 1, 1 }, { 0, 1, 0 }, { 0, 1, 0 } };
-        // var matches = CheckMatches(1);
-
         for (var x = 0; x < Size; x++)
         {
             for (var y = 0; y < Size; y++)
@@ -28,11 +24,7 @@ public class Grid
         }
     }
 
-    public bool IsEmpty(int i) { return GetColor(i) < 0; }
-
-    public bool IsEmpty(int x, int y) { return GetColor(x, y) < 0; }
-
-    private int GetColor(int i) { return _cells[i / Size, i % Size]; }
+    private bool IsEmpty(int x, int y) { return GetColor(x, y) < 0; }
 
     private int GetColor(int x, int y) { return _cells[x, y]; }
 
@@ -40,6 +32,17 @@ public class Grid
     {
         _cells[position.x, position.y] = colorIndex;
         Debug.Log($"Color ({colorIndex}) set for ({position.x} {position.y})");
+    }
+
+    public bool CheckFullness()
+    {
+        var topRow = Size - 1;
+        for (var x = 0; x < Size; x++)
+        {
+            if (IsEmpty(x, topRow)) return false;
+        }
+
+        return true;
     }
 
     public int[] GetAvailableRows()
@@ -136,9 +139,7 @@ public class Grid
                 {
                     if (y != writeY)
                     {
-                        moves.Add(new GridMove(new Vector2Int(x, y),
-                            new Vector2Int(x, writeY),
-                            _cells[x, y]));
+                        moves.Add(new GridMove(new Vector2Int(x, y), new Vector2Int(x, writeY)));
 
                         _cells[x, writeY] = _cells[x, y];
                         _cells[x, y] = -1;
@@ -154,21 +155,6 @@ public class Grid
         }
 
         return moves;
-    }
-
-    public override string ToString()
-    {
-        var sb = new StringBuilder($"Grid ({Size}x{Size})");
-        for (var y = Size - 1; y >= 0; y--)
-        {
-            sb.AppendLine();
-            for (var x = 0; x < Size; x++)
-            {
-                sb.Append(_cells[x, y]);
-            }
-        }
-
-        return sb.ToString();
     }
 }
 }

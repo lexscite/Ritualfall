@@ -36,7 +36,7 @@ public class GridCellView : MonoBehaviour
         _transform = transform;
         _defaultColor = _meshRenderer.material.color;
 
-        _collisionTriggerListener.Triggered += OnCollisionTriggered;
+        _collisionTriggerListener.TriggerEnter += OnCollisionTriggerEnter;
     }
 
     public void SetActive(bool active)
@@ -55,14 +55,14 @@ public class GridCellView : MonoBehaviour
 
         Token = tokenView;
         Token.SetParent(_tokenContainer);
-        await Token.MoveToAsync(_transform.position, 1f);
+        await Token.MoveToAsync(_transform.position, 0.5f);
     }
 
     public void ClearToken() { Token = null; }
 
     public void Reset() { _meshRenderer.material.color = _defaultColor; }
 
-    private void OnCollisionTriggered(TokenView tokenView)
+    private void OnCollisionTriggerEnter(Collider other)
     {
         _meshRenderer.material.color = new Color(0.98f, 1f, 0f, 0.05f);
         Triggered?.Invoke(this);
